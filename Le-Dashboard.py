@@ -3,24 +3,6 @@ import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
 import numpy as np
-import plotly.io as pio # 1. Impor Plotly IO
-
-# 2. Atur template default ke 'plotly_dark' untuk SEMUA chart
-pio.templates.default = "plotly_dark"
-
-# 3. Definisikan palet warna yang cerah untuk tema gelap
-TEAM_COLORS_DARK = {
-    'CLE': '#FFB81C',  # Cavaliers Gold (lebih cerah)
-    'MIA': '#E03A3E',  # Heat Red (cerah)
-    'LAL': '#FDB927'   # Lakers Gold (lebih cerah dari ungu)
-}
-
-# Palet warna untuk perbandingan legenda
-LEGEND_COLORS_DARK = {
-    'Michael Jordan': '#CE1141', # Bulls Red (sudah cerah)
-    'LeBron James': '#FDB927'   # Lakers Gold (menggantikan ungu tua)
-}
-
 
 st.set_page_config(page_title="NBA Legends Dashboard", page_icon="🏀", layout="wide")
 
@@ -101,7 +83,7 @@ st.sidebar.title("UTS Visualisasi Data")
 st.sidebar.markdown("##### Analisis Karier LeBron James")
 
 selected_tab = st.sidebar.pills(
-    "Segments",
+    "Pilih Segmen:",
     options=[
         "LeBron: Journey & Legacy",
         "LeBron: Peak Performance",
@@ -152,7 +134,7 @@ def show_glossary(stats_list):
 
 if selected_tab == "LeBron: Journey & Legacy":
     st.title("LeBron James: Perjalanan Karier & Pencapaian 'GOAT'")
-    st.markdown("Tugas uts ini akan mengambil studi kasus tentang salah satu pemain basket terhebat sepanjang masa Lebron Raymone james Sr..Visualisasi data ini bertujuan untuk mempermudah dalam meninjau pencapaian beliau selama ini dan kenapa beliau sering disebut sebagai “GOAT” dalam olahraga bola basket")
+    st.markdown("Tugas uts ini akan mengambil studi kasus tentang salah satu pemain basket terhebat sepanjang masa Lebron Raymone James Sr. Visualisasi data ini bertujuan untuk mempermudah dalam meninjau pencapaian beliau selama ini dan kenapa beliau sering disebut sebagai 'GOAT' dalam olahraga bola basket")
     
     show_glossary(['G', 'PTS', 'TRB', 'AST', 'WS', 'PER', 'TS%'])
 
@@ -204,19 +186,19 @@ if selected_tab == "LeBron: Journey & Legacy":
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("Highest PER", f"{max_per:.1f}")
     per_idx = df_lebron_season['PER'].idxmax()
-    col1.badge(f"Season: {df_lebron_season.loc[per_idx, 'Season']}")
+    col1.write(f"Season: {df_lebron_season.loc[per_idx, 'Season']}")
 
     col2.metric("Highest WS", f"{max_ws:.1f}")
     ws_idx = df_lebron_season['WS'].idxmax()
-    col2.badge(f"Season: {df_lebron_season.loc[ws_idx, 'Season']}")
+    col2.write(f"Season: {df_lebron_season.loc[ws_idx, 'Season']}")
 
     col3.metric("Highest PPG", f"{max_ppg:.1f}")
     pts_idx = df_lebron_season['PTS'].idxmax()
-    col3.badge(f"Season: {df_lebron_season.loc[pts_idx, 'Season']}")
+    col3.write(f"Season: {df_lebron_season.loc[pts_idx, 'Season']}")
 
     col4.metric("Highest APG", f"{max_apg:.1f}")
     ast_idx = df_lebron_season['AST'].idxmax()
-    col4.badge(f"Season: {df_lebron_season.loc[ast_idx, 'Season']}" )
+    col4.write(f"Season: {df_lebron_season.loc[ast_idx, 'Season']}")
 
     st.markdown("---")
 
@@ -231,12 +213,10 @@ if selected_tab == "LeBron: Journey & Legacy":
             df_sorted.at[i, 'ChampionNumber'] = champ_counter
 
     fig_timeline = go.Figure()
-    
-    # 4. Gunakan palet warna baru yang cerah
     team_styles = {
-        'CLE': {'color': TEAM_COLORS_DARK['CLE'], 'symbol': 'circle'},
-        'MIA': {'color': TEAM_COLORS_DARK['MIA'], 'symbol': 'square'},
-        'LAL': {'color': TEAM_COLORS_DARK['LAL'], 'symbol': 'diamond'}
+        'CLE': {'color': '#860038', 'symbol': 'circle'},
+        'MIA': {'color': '#98002E', 'symbol': 'square'},
+        'LAL': {'color': '#552583', 'symbol': 'diamond'}
     }
 
     teams_in_data = df_sorted["Team"].dropna().unique()
@@ -245,7 +225,6 @@ if selected_tab == "LeBron: Journey & Legacy":
     for team, y in y_map.items():
         team_data = df_sorted[df_sorted["Team"] == team].dropna(subset=['PTS', 'Team'])
         team_data = team_data.sort_values('Year').reset_index(drop=True)
-        # Gunakan warna abu-abu jika tim tidak ada di palet
         style = team_styles.get(team, {'color': 'gray', 'symbol': 'circle'})
 
         segments = []
@@ -264,7 +243,6 @@ if selected_tab == "LeBron: Journey & Legacy":
                 (f"<br><b>Champion #{int(r.get('ChampionNumber',0))}</b>" if r.get('Champion', 0) == 1 else "")
                 for _, r in seg.iterrows()
             ]
-            # 'yellow' sudah bagus di tema gelap
             marker_color = ['yellow' if r.get('Champion', 0) == 1 else style['color'] for _, r in seg.iterrows()]
             fig_timeline.add_trace(go.Scatter(
                 x=seg['Year'],
@@ -295,7 +273,6 @@ if selected_tab == "LeBron: Journey & Legacy":
         ),
         title="LeBron's Team Journey Through The Years (Seasons with Rings marked Yellow)",
         hovermode="x unified"
-        # 5. Tidak perlu manual setel 'plot_bgcolor', dll.
     )
     st.plotly_chart(fig_timeline, use_container_width=True)
 
@@ -311,7 +288,6 @@ elif selected_tab == "LeBron: Peak Performance":
     if df_lebron_season.empty:
         st.warning("Data LeBron James tidak ditemukan.")
     else:
-
         st.markdown("## 📊 Analisis Musim Puncak")
 
         col1, col2 = st.columns([2, 1])
@@ -330,7 +306,7 @@ elif selected_tab == "LeBron: Peak Performance":
             valid_metrics = {k: v for k, v in available_metrics.items() if k in df_lebron_season.columns}
 
             if not valid_metrics:
-                 st.warning("Kolom metrik (PER, WS, dll.) tidak ditemukan.")
+                st.warning("Kolom metrik (PER, WS, dll.) tidak ditemukan.")
             else:
                 peak_metric = st.selectbox(
                     "Pilih Metrik Penilaian:",
@@ -356,14 +332,12 @@ elif selected_tab == "LeBron: Peak Performance":
                     color='Team',
                     orientation='h',
                     title=f"Top Musim LeBron Berdasarkan {peak_metric}",
-                    hover_name='Season',
-                    hover_data={'Season':False, 
-                                'Age': True,
-                                'Team': True,
-                                'MP': ':.1f',
-                                'G': True,
-                                peak_metric: ':.1f'}, 
-                    color_discrete_map=TEAM_COLORS_DARK # 6. Gunakan palet warna baru
+                    hover_data={'Age': True, 'Team': True, 'MP': ':.1f', 'G': True, peak_metric: ':.1f'},
+                    color_discrete_map={
+                        'CLE': '#860038', 
+                        'MIA': '#98002E', 
+                        'LAL': '#552583'  
+                    }
                 )
 
                 fig_peak.update_layout(
@@ -372,19 +346,15 @@ elif selected_tab == "LeBron: Peak Performance":
                     height=400,
                     showlegend=True,
                     legend_title_text='Tim'
-                    # 7. Hapus 'plot_bgcolor', 'paper_bgcolor', 'font_color', 'gridcolor'
-                    # Template 'plotly_dark' sudah mengaturnya.
                 )
                 st.plotly_chart(fig_peak, use_container_width=True)
 
-
         with col2:
             st.subheader("📈 Statistik Puncak")
-            # Pastikan df_top ada sebelum mengakses
+            
             if 'df_top' in locals() and not df_top.empty:
-                best_season = df_top.iloc[0] # Ambil musim terbaik (rank 1)
-                # Gunakan safe_mean untuk rata-rata
-                career_avg = safe_mean(df_lebron_season.get(peak_metric))
+                best_season = df_top.iloc[0]
+                career_avg = safe_mean(df_lebron_season[peak_metric])
                 difference = best_season[peak_metric] - career_avg
 
                 metric_col1, metric_col2 = st.columns(2)
@@ -397,62 +367,45 @@ elif selected_tab == "LeBron: Peak Performance":
                     )
 
                 with metric_col2:
-                    if difference != 0: # Hanya tampilkan delta jika ada perbedaan
-                         delta_text = f"{difference:+.1f}" # Format + atau -
-                         delta_color = "normal" if difference > 0 else "inverse"
-                         st.metric(
-                             label="vs Rata-rata Karier",
-                             value=f"{career_avg:.1f}",
-                             delta=delta_text,
-                             delta_color=delta_color
-                         )
+                    if difference != 0:
+                        delta_text = f"{difference:+.1f}"
+                        delta_color = "normal" if difference > 0 else "inverse"
+                        st.metric(
+                            label="vs Rata-rata Karier",
+                            value=f"{career_avg:.1f}",
+                            delta=delta_text,
+                            delta_color=delta_color
+                        )
                     else:
-                         st.metric(label="Rata-rata Karier", value=f"{career_avg:.1f}")
-
+                        st.metric(label="Rata-rata Karier", value=f"{career_avg:.1f}")
 
                 # Team performance comparison
-                st.subheader("**Performa Rata-rata per Tim:**")
+                st.markdown("**Performa Rata-rata per Tim:**")
                 team_avg = df_lebron_season.groupby('Team')[peak_metric].mean().round(2)
-                 # Map singkatan ke nama tim lengkap
                 team_name_map = {'CLE': 'Cavaliers', 'MIA': 'Heat', 'LAL': 'Lakers'}
                 for team_abbr, avg in team_avg.items():
-                    team_full_name = team_name_map.get(team_abbr, team_abbr) # Gunakan nama lengkap jika ada
+                    team_full_name = team_name_map.get(team_abbr, team_abbr)
                     st.write(f"• **{team_full_name}**: {avg:.1f}")
 
                 # Age analysis
-                st.subheader("**Usia Rata-rata Terbaik:**")
+                st.markdown("**Usia Rata-rata Terbaik:**")
                 if peak_metric in df_lebron_season.columns:
-                     # Filter NaN sebelum groupby dan idxmax
-                     age_perf = df_lebron_season.dropna(subset=[peak_metric]).groupby('Age')[peak_metric].mean()
-                     if not age_perf.empty:
-                          best_age = age_perf.idxmax()
-                          st.write(f"Usia dengan rata-rata {peak_metric} tertinggi: **{best_age} tahun**")
-                     else:
-                          st.write("Tidak cukup data usia.")
+                    age_perf = df_lebron_season.dropna(subset=[peak_metric]).groupby('Age')[peak_metric].mean()
+                    if not age_perf.empty:
+                        best_age = age_perf.idxmax()
+                        st.write(f"Usia dengan rata-rata {peak_metric} tertinggi: **{best_age} tahun**")
+                    else:
+                        st.write("Tidak cukup data usia.")
                 else:
                     st.write("Metrik tidak valid untuk analisis usia.")
             else:
                 st.info("Pilih metrik untuk melihat statistik puncak.")
 
-
         # Section 2: Efficiency Analysis
         st.markdown("---")
         st.header("Analisis Efisiensi")
-        st.markdown("""
-        Grafik di bawah memetakan **Efisiensi Tembakan (TS%)** LeBron terhadap **Tingkat Penggunaannya (USG%)** di setiap musim.
-        - **TS% (Sumbu Y):** Mengukur seberapa efisien seorang pemain mencetak poin, memperhitungkan tembakan 2 angka, 3 angka, dan free throw. Semakin tinggi, semakin baik.
-        - **USG% (Sumbu X):** Mengukur seberapa besar peran ofensif pemain dalam tim (persentase *possession* yang diakhiri oleh pemain).
-        - **Ukuran Titik:** Merepresentasikan kontribusi total (Win Shares atau Poin).
-        - **Garis Referensi:** Menunjukkan rata-rata karier LeBron untuk kedua metrik.
-
-        **Interpretasi Kuadran:**
-        * **Kanan Atas (Hijau):** Penggunaan Tinggi & Efisiensi Tinggi (Ideal untuk bintang utama) - *Beban berat, hasil maksimal.*
-        * **Kiri Atas (Biru Muda):** Penggunaan Rendah & Efisiensi Tinggi (Ideal untuk pemain peran efisien) - *Tidak terlalu dominan, tapi efektif.*
-        * **Kanan Bawah (Oranye):** Penggunaan Tinggi & Efisiensi Rendah (Kurang ideal) - *Banyak mencoba, hasil kurang.*
-        * **Kiri Bawah (Merah):** Penggunaan Rendah & Efisiensi Rendah (Paling tidak ideal).
-        """)
-
-        df_eff = df_lebron_season.dropna(subset=['USG%', 'TS%']) # Filter NaN sebelum plot
+        
+        df_eff = df_lebron_season.dropna(subset=['USG%', 'TS%'])
 
         if not df_eff.empty:
             fig_eff = px.scatter(
@@ -460,11 +413,8 @@ elif selected_tab == "LeBron: Peak Performance":
                 x='USG%',
                 y='TS%',
                 color='Team',
-
                 size='PTS' if 'WS' not in df_eff.columns or df_eff['WS'].sum() == 0 else 'WS',
-                hover_name='Season', 
                 hover_data={
-                    'Season': False, 
                     'Age': True,
                     'Team': True,
                     'PTS': ':.1f',
@@ -474,14 +424,16 @@ elif selected_tab == "LeBron: Peak Performance":
                     'TS%': ':.1f'   
                 },
                 title="📊 Efisiensi (TS%) vs. Penggunaan (USG%) Sepanjang Karier",
-                size_max=20, # Ukuran maksimal titik
-                color_discrete_map=TEAM_COLORS_DARK # 8. Gunakan palet warna baru
+                size_max=20,
+                color_discrete_map={
+                    'CLE': '#860038',
+                    'MIA': '#98002E',
+                    'LAL': '#552583'
+                }
             )
 
             avg_usage = df_eff['USG%'].mean()
             avg_ts = df_eff['TS%'].mean()
-            
-            # Warna #FFD700 (gold) sudah bagus di tema gelap
             fig_eff.add_vline(
                 x=avg_usage, line_dash="dash", line_color="#FFD700",
                 annotation_text=f"Avg USG%: {avg_usage:.1f}%", annotation_font_color="#FFD700"
@@ -496,12 +448,10 @@ elif selected_tab == "LeBron: Peak Performance":
                 yaxis_title="True Shooting Percentage (TS%) →",
                 height=500,
                 legend_title_text='Tim'
-                # 9. Hapus 'plot_bgcolor', 'paper_bgcolor', 'font_color', 'gridcolor'
             )
             st.plotly_chart(fig_eff, use_container_width=True)
         else:
             st.warning("Tidak cukup data (USG% dan TS%) untuk menampilkan grafik efisiensi.")
-
 
         st.markdown("---")  
         st.header("Insights")
@@ -516,9 +466,8 @@ elif selected_tab == "LeBron: Peak Performance":
                     'PTS': 'mean'
                 }).round(2)
                 if not peak_age_stats.empty:
-                    # Gunakan safe_idxmax untuk keamanan
-                    best_age_per_idx = safe_idxmax(peak_age_stats.get('PER'))
-                    best_age_ws_idx = safe_idxmax(peak_age_stats.get('WS'))
+                    best_age_per_idx = safe_idxmax(peak_age_stats['PER'])
+                    best_age_ws_idx = safe_idxmax(peak_age_stats['WS'])
 
                     if best_age_per_idx is not None:
                         st.metric("Usia Puncak (Avg PER)", f"{best_age_per_idx} tahun")
@@ -533,12 +482,10 @@ elif selected_tab == "LeBron: Peak Performance":
                     st.metric("Usia Puncak (Avg PER)", "N/A")
                     st.metric("Usia Puncak (Avg WS)", "N/A")
             else:
-                 st.metric("Usia Puncak (Avg PER)", "N/A")
-                 st.metric("Usia Puncak (Avg WS)", "N/A")
-
+                st.metric("Usia Puncak (Avg PER)", "N/A")
+                st.metric("Usia Puncak (Avg WS)", "N/A")
 
         with col2:
-
             team_name_map = {'CLE': 'Cavaliers', 'MIA': 'Heat', 'LAL': 'Lakers'}
             if 'Team' in df_lebron_season.columns and 'PER' in df_lebron_season.columns and 'WS' in df_lebron_season.columns:
                 team_perf = df_lebron_season.dropna(subset=['PER', 'WS']).groupby('Team').agg({
@@ -546,8 +493,8 @@ elif selected_tab == "LeBron: Peak Performance":
                     'WS': 'mean'
                 })
                 if not team_perf.empty:
-                    best_team_per_idx = safe_idxmax(team_perf.get('PER'))
-                    best_team_ws_idx = safe_idxmax(team_perf.get('WS'))
+                    best_team_per_idx = safe_idxmax(team_perf['PER'])
+                    best_team_ws_idx = safe_idxmax(team_perf['WS'])
 
                     if best_team_per_idx is not None:
                         st.metric("Tim Terbaik (Avg PER)", team_name_map.get(best_team_per_idx, best_team_per_idx))
@@ -555,9 +502,9 @@ elif selected_tab == "LeBron: Peak Performance":
                         st.metric("Tim Terbaik (Avg PER)", "N/A")
 
                     if best_team_ws_idx is not None:
-                         st.metric("Tim Terbaik (Avg WS)", team_name_map.get(best_team_ws_idx, best_team_ws_idx))
+                        st.metric("Tim Terbaik (Avg WS)", team_name_map.get(best_team_ws_idx, best_team_ws_idx))
                     else:
-                         st.metric("Tim Terbaik (Avg WS)", "N/A")
+                        st.metric("Tim Terbaik (Avg WS)", "N/A")
                 else:
                     st.metric("Tim Terbaik (Avg PER)", "N/A")
                     st.metric("Tim Terbaik (Avg WS)", "N/A")
@@ -565,9 +512,8 @@ elif selected_tab == "LeBron: Peak Performance":
                 st.metric("Tim Terbaik (Avg PER)", "N/A")
                 st.metric("Tim Terbaik (Avg WS)", "N/A")
 
-
         with col3:
-            st.subheader("📈 Standart Deviation")
+            st.subheader("📈 Standar Deviation")
 
             if 'PER' in df_lebron_season.columns and 'WS' in df_lebron_season.columns:
                 per_std = df_lebron_season['PER'].std()
@@ -586,16 +532,7 @@ elif selected_tab == "LeBron: Peak Performance":
                 st.metric("Konsistensi PER", f"{per_std:.2f}", interpret_std(per_std))
                 st.metric("Konsistensi WS", f"{ws_std:.2f}", interpret_std(ws_std))
 
-                st.caption("""
-                **Catatan:** • Std Dev (Standard Deviation) mengukur seberapa besar fluktuasi performa tahunan.  
-                • Nilai **rendah → performa stabil**, nilai **tinggi → performa naik-turun**.  
-                """)
-            else:
-                st.metric("Konsistensi PER (Std Dev)", "N/A")
-                st.metric("Konsistensi WS (Std Dev)", "N/A")
-
-    
-#Tab Legends Compared
+# Tab Legends Compared - Fixed version
 elif selected_tab == "Legends Compared (MJ vs LBJ)":
     st.title("🏀 Analisis GOAT: LeBron James vs. Michael Jordan")
     st.markdown("""
@@ -609,7 +546,6 @@ elif selected_tab == "Legends Compared (MJ vs LBJ)":
     df_legends_playoffs = df_playoffs[df_playoffs['Player'].isin(['LeBron James', 'Michael Jordan'])].copy()
 
     # Career Overview Section
-        # Career Overview Section
     st.markdown("## 📊 Ringkasan Karier")
     
     col1, col2 = st.columns(2)
@@ -619,8 +555,7 @@ elif selected_tab == "Legends Compared (MJ vs LBJ)":
         mj_season = df_legends_season[df_legends_season['Player'] == 'Michael Jordan']
         mj_playoffs = df_legends_playoffs[df_legends_playoffs['Player'] == 'Michael Jordan']
         
-        # Display MJ image
-        st.image("https.cdn.nba.com/headshots/nba/latest/1040x760/893.png", width=150)
+        st.image("https://cdn.nba.com/headshots/nba/latest/1040x760/893.png", width=150)
         
         st.subheader("👑 Michael Jordan")
         
@@ -635,8 +570,6 @@ elif selected_tab == "Legends Compared (MJ vs LBJ)":
         # Calculate career totals
         mj_total_games = mj_season['G'].sum()
         mj_total_pts = (mj_season['PTS'] * mj_season['G']).sum()
-        mj_total_reb = (mj_season['TRB'] * mj_season['G']).sum()
-        mj_total_ast = (mj_season['AST'] * mj_season['G']).sum()
         
         col1a, col1b = st.columns(2)
         with col1a:
@@ -655,8 +588,7 @@ elif selected_tab == "Legends Compared (MJ vs LBJ)":
         lbj_season = df_legends_season[df_legends_season['Player'] == 'LeBron James']
         lbj_playoffs = df_legends_playoffs[df_legends_playoffs['Player'] == 'LeBron James']
         
-        # Display LeBron image
-        st.image("https.cdn.nba.com/headshots/nba/latest/1040x760/2544.png", width=150)
+        st.image("https://cdn.nba.com/headshots/nba/latest/1040x760/2544.png", width=150)
         
         st.subheader("🤴 LeBron James")
         
@@ -671,8 +603,6 @@ elif selected_tab == "Legends Compared (MJ vs LBJ)":
         # Calculate career totals
         lbj_total_games = lbj_season['G'].sum()
         lbj_total_pts = (lbj_season['PTS'] * lbj_season['G']).sum()
-        lbj_total_reb = (lbj_season['TRB'] * lbj_season['G']).sum()
-        lbj_total_ast = (lbj_season['AST'] * lbj_season['G']).sum()
         
         col2a, col2b = st.columns(2)
         with col2a:
@@ -759,18 +689,18 @@ elif selected_tab == "Legends Compared (MJ vs LBJ)":
             with c1:
                 playoff_improvement_pts = mj_playoff_pts - mj_pts_avg
                 st.metric("PPG", f"{mj_playoff_pts:.1f}", 
-                            delta=f"{playoff_improvement_pts:+.1f}",
-                            delta_color="normal" if playoff_improvement_pts > 0 else "inverse")
+                         delta=f"{playoff_improvement_pts:+.1f}",
+                         delta_color="normal" if playoff_improvement_pts > 0 else "inverse")
             with c2:
                 playoff_improvement_ast = mj_playoff_ast - mj_ast_avg
                 st.metric("APG", f"{mj_playoff_ast:.1f}", 
-                            delta=f"{playoff_improvement_ast:+.1f}",
-                            delta_color="normal" if playoff_improvement_ast > 0 else "inverse")
+                         delta=f"{playoff_improvement_ast:+.1f}",
+                         delta_color="normal" if playoff_improvement_ast > 0 else "inverse")
             with c3:
                 playoff_improvement_trb = mj_playoff_trb - mj_trb_avg
                 st.metric("RPG", f"{mj_playoff_trb:.1f}", 
-                            delta=f"{playoff_improvement_trb:+.1f}",
-                            delta_color="normal" if playoff_improvement_trb > 0 else "inverse")
+                         delta=f"{playoff_improvement_trb:+.1f}",
+                         delta_color="normal" if playoff_improvement_trb > 0 else "inverse")
         
         with col2:
             st.markdown("**LeBron James**")
@@ -778,18 +708,18 @@ elif selected_tab == "Legends Compared (MJ vs LBJ)":
             with c1:
                 playoff_improvement_pts_lbj = lbj_playoff_pts - lbj_pts_avg
                 st.metric("PPG", f"{lbj_playoff_pts:.1f}", 
-                            delta=f"{playoff_improvement_pts_lbj:+.1f}",
-                            delta_color="normal" if playoff_improvement_pts_lbj > 0 else "inverse")
+                         delta=f"{playoff_improvement_pts_lbj:+.1f}",
+                         delta_color="normal" if playoff_improvement_pts_lbj > 0 else "inverse")
             with c2:
                 playoff_improvement_ast_lbj = lbj_playoff_ast - lbj_ast_avg
                 st.metric("APG", f"{lbj_playoff_ast:.1f}", 
-                            delta=f"{playoff_improvement_ast_lbj:+.1f}",
-                            delta_color="normal" if playoff_improvement_ast_lbj > 0 else "inverse")
+                         delta=f"{playoff_improvement_ast_lbj:+.1f}",
+                         delta_color="normal" if playoff_improvement_ast_lbj > 0 else "inverse")
             with c3:
                 playoff_improvement_trb_lbj = lbj_playoff_trb - lbj_trb_avg
                 st.metric("RPG", f"{lbj_playoff_trb:.1f}", 
-                            delta=f"{playoff_improvement_trb_lbj:+.1f}",
-                            delta_color="normal" if playoff_improvement_trb_lbj > 0 else "inverse")
+                         delta=f"{playoff_improvement_trb_lbj:+.1f}",
+                         delta_color="normal" if playoff_improvement_trb_lbj > 0 else "inverse")
 
     # Career Progression Charts
     st.markdown("## 📊 Perkembangan Karier Berdasarkan Usia")
@@ -820,7 +750,10 @@ elif selected_tab == "Legends Compared (MJ vs LBJ)":
                     color='Player',
                     title=f"Perkembangan {stat_to_compare} berdasarkan Usia - Musim Reguler",
                     markers=True,
-                    color_discrete_map=LEGEND_COLORS_DARK # 10. Gunakan palet warna legenda
+                    color_discrete_map={
+                        'Michael Jordan': '#CE1141',
+                        'LeBron James': '#552583'
+                    }
                 )
                 
                 fig_compare.update_layout(
@@ -878,7 +811,10 @@ elif selected_tab == "Legends Compared (MJ vs LBJ)":
                         color='Player',
                         title=f"Perkembangan {stat_to_compare_playoffs} berdasarkan Usia - Playoff",
                         markers=True,
-                        color_discrete_map=LEGEND_COLORS_DARK # 11. Gunakan palet warna legenda
+                        color_discrete_map={
+                            'Michael Jordan': '#CE1141',
+                            'LeBron James': '#552583'
+                        }
                     )
                     
                     fig_compare_playoffs.update_layout(
@@ -910,7 +846,7 @@ elif selected_tab == "Legends Compared (MJ vs LBJ)":
             "Rata-rata PPG Karier",
             f"MJ: {mj_pts_avg:.1f} | LBJ: {lbj_pts_avg:.1f}",
             delta=f"{lbj_pts_avg - mj_pts_avg:+.1f}",
-            delta_color="normal" if lbj_pts_avg < mj_pts_avg else "inverse"
+            delta_color="normal" if lbj_pts_avg > mj_pts_avg else "inverse"
         )
     
     with col2:
@@ -929,7 +865,7 @@ elif selected_tab == "Legends Compared (MJ vs LBJ)":
             delta_color="normal" if lbj_trb_avg > mj_trb_avg else "inverse"
         )
 
-#Tab Longevity
+# Tab Longevity
 elif selected_tab == "Endurance & Longevity":
     st.title("🕰️ Tanda-Tanda Penurunan Performa? (Longevity)")
     st.markdown("Tab ini membandingkan kurva karier LeBron dengan legenda lain (seperti Carter, Nowitzki, Parish) berdasarkan usia untuk menjawab pertanyaan: *'Apakah LeBron menunjukkan tanda-tanda penurunan performa?'*")
@@ -961,7 +897,6 @@ elif selected_tab == "Endurance & Longevity":
             df_cumulative = df_longevity.groupby('Player')['WS'].sum().reset_index().rename(columns={'WS': 'Total'})
             df_cumulative['Total'] = df_cumulative['Total'].fillna(0)
 
-        # 12. Chart ini akan otomatis menggunakan template 'plotly_dark'
         fig_cumulative = px.bar(df_cumulative.sort_values('Total', ascending=False), x='Player', y='Total', color='Player', title=f"{cumulative_stat} Sepanjang Karier")
         fig_cumulative.update_layout(xaxis_title=None, showlegend=False)
         st.plotly_chart(fig_cumulative, use_container_width=True)
@@ -995,9 +930,6 @@ elif selected_tab == "Endurance & Longevity":
         longevity_stat_options = ['PTS', 'PER', 'WS', 'MP', 'G']
         longevity_stat = st.selectbox("Pilih Statistik (vs. Usia):", options=longevity_stat_options, index=0)
         df_longevity_filtered = df_longevity[df_longevity[longevity_stat].notna()]
-        
-        # 13. Chart ini juga akan otomatis menggunakan template 'plotly_dark'
-        # Plotly akan memberikan warna cerah yang berbeda untuk setiap pemain
         fig_longevity = px.line(df_longevity_filtered, x='Age', y=longevity_stat, color='Player', title=f"{longevity_stat} Berdasarkan Usia", markers=True)
         fig_longevity.update_layout(xaxis=dict(dtick=1))
         st.plotly_chart(fig_longevity, use_container_width=True)
